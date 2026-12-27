@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="description" content="Explore one question in seven directions. Add observations, revisit earlier turns, and keep your own offline notebook.">
+<title>Keep Ask Why</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M10 13Q9 3 20 3C39 4 25 19 22 21Q19 23 19 27' fill='none' stroke='%23176155' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='19' cy='35' r='3.5' fill='%23b65030'/%3E%3C/svg%3E">
+<style>
+:root {
+  --paper: #faf8f0;
+  --sheet: #fffef8;
+  --ink: #202e28;
+  --muted: #56635b;
+  --faint: #d7dbce;
+  --green: #145c50;
+  --wash: #eaf0e7;
+  --rust: #a34426;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --gap: clamp(48px, 6vw, 92px);
+  --columns: minmax(0, 1fr) minmax(298px, 30%);
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 16px/1.5 var(--sans);
+  background-color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,p,ol,ul,figure { margin: 0 }
+h1,h2,h3 { font-family: var(--serif); font-weight: 400; line-height: 1.17; text-wrap: pretty }
+button,textarea { font: inherit; color: inherit }
+button {
+  cursor: pointer; background: none; border: 0; padding: 0;
+  text-align: inherit; transition: background .16s, color .16s, border-color .16s;
+}
+button:focus-visible, textarea:focus-visible, [tabindex="-1"]:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
+}
+[tabindex="-1"]:focus { outline: 0 }
+[hidden] { display: none !important }
+svg { display: block; flex: none }
+.icon { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.65; fill: none; stroke-linejoin: round; stroke-linecap: round }
+.wrap { width: min(88%,1180px); margin: 0 auto }
+.visually-hidden {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+header { border-bottom: 1px solid var(--faint) }
+.bar,.brand,.actions,.button,.row,.examples,.eyebrow,.turn-action,.crumb,.lens-name,.tree-head {
+  display: flex; align-items: center;
+}
+.bar,.row,.tree-head { justify-content: space-between; gap: 12px }
+.bar { min-height: 84px }
+.brand { gap: 9px; font: bold 28px/1 var(--serif); letter-spacing: -1.4px }
+.brand em { color: var(--green); font-weight: 400 }
+.brand svg { width: 38px; height: 48px; color: var(--green) }
+.actions { gap: 10px }
+.button {
+  justify-content: center; padding: 10px 15px; gap: 8px; border-radius: 7px;
+  min-height: 43px; color: var(--green); font-weight: 600; font-size: 14px;
+}
+.button:hover { background: var(--wash) }
+.button.primary { color: #fffef9; background: var(--green); padding-inline: 19px }
+.button.primary:hover { background: #0c453b }
+.button.outline { border: 1px solid #afc2b8 }
+.hero,.main { display: grid; grid-template-columns: var(--columns); gap: var(--gap) }
+.hero { padding: 46px 0 38px; align-items: center; border-bottom: 1px solid #bac6b8 }
+.hero-copy { min-width: 0 }
+.eyebrow,.lens-name {
+  color: var(--green); font-size: 11.5px; line-height: 1.4; font-weight: 700;
+  letter-spacing: 1.6px; text-transform: uppercase;
+}
+.eyebrow { color: var(--rust); gap: 10px; flex-wrap: wrap; margin-bottom: 18px }
+.eyebrow::before { content: ""; width: 26px; border-top: 1.5px solid currentColor }
+.crumb { gap: 7px; padding: 6px 0; margin-bottom: 12px; line-height: 1.4; font-size: 14px; color: var(--green); font-weight: 600 }
+.crumb:hover,.more:hover { text-decoration: underline; text-underline-offset: 3px }
+.crumb .icon { transform: rotate(180deg); width: 16px }
+h1 {
+  font-size: clamp(36px, 3.65vw, 51px); line-height: 1.13;
+  letter-spacing: -.036em; overflow-wrap: anywhere;
+}
+h1:not(.long) { text-wrap: balance }
+h1 em { color: var(--green); white-space: nowrap }
+h1.long { font-size: clamp(26px, 2.7vw, 38px); line-height: 1.22 }
+.note { border-left: 2px solid var(--rust); padding: 2px 0 2px 20px; margin-top: 26px }
+.note .lens-name { color: var(--rust); margin-bottom: 6px }
+.note p { font: 21px/1.4 var(--serif); overflow-wrap: anywhere }
+.art { width: 100%; padding-inline: 5%; color: #185649; align-self: start; margin-top: 2px }
+.art svg { width: 100%; height: auto; max-height: 262px }
+.examples { gap: 6px; flex-wrap: wrap; margin: 23px 0 -6px }
+.examples > span { font-size: 14px; color: var(--muted); margin-right: 7px }
+.examples button {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; font-size: 14px; font-weight: 500; line-height: 1.5;
+  color: var(--muted); padding: 7px 10px; border-radius: 6px;
+}
+.examples .icon { width: 18px; height: 18px }
+.examples [aria-pressed="true"],.examples button:hover { color: var(--green); background: #e3ece1 }
+.examples [aria-pressed="true"] { font-weight: 650 }
+.main { padding: 38px 0 62px; align-items: start }
+h2 { font-size: 32px; letter-spacing: -.035em }
+.hint { margin-top: 7px; color: var(--muted); font-size: 15px }
+.lenses { list-style: none; padding: 0; margin-top: 22px; border-bottom: 1px solid var(--faint) }
+.lenses li { border-top: 1px solid var(--faint) }
+.lens {
+  position: relative; display: grid; width: calc(100% + 32px);
+  grid-template-columns: 34px 1fr 28px; gap: 13px; margin-inline: -16px; padding: 24px 16px;
+  text-align: left; align-items: start; border-radius: 8px;
+}
+.lens:hover,.lens:focus-visible { background: var(--wash) }
+.lens .symbol { width: 27px; height: 27px; color: var(--green); stroke-width: 1.3 }
+.lens-name { flex-wrap: wrap; gap: 8px }
+.lens-name small { font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; color: var(--rust) }
+.question { display: block; font: 22px/1.33 var(--serif); letter-spacing: -.012em; overflow-wrap: anywhere; margin-top: 6px }
+.lens .arrow { color: var(--green); width: 23px; height: 23px; align-self: center; justify-self: end; transition: transform .18s }
+.lens:hover .arrow { transform: translateX(4px) }
+.sidebar { position: sticky; top: 22px }
+.branches { background: #ebefe5; border-radius: 12px; padding: 23px 24px 10px; border: 1px solid #dce4d6 }
+.tree-head h2 { font-size: 26px }
+.count { color: var(--muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums }
+.tree { margin: 14px -7px 0; padding: 0 7px 12px; max-height: max(215px, 52vh); overflow-y: auto; list-style: none }
+.tree li { position: relative; margin-top: 5px }
+.turn-action {
+  padding: 11px 10px; width: 100%; text-align: left; gap: 10px; border-radius: 7px;
+  color: var(--ink); font-size: 14px; line-height: 1.4; font-weight: 600; align-items: start;
+}
+.turn-action[aria-current] { color: var(--green); background: var(--sheet); box-shadow: 0 1px 3px #20372912 }
+.turn-action:hover { background: #fffc }
+.turn-number {
+  display: flex; width: 24px; height: 24px; justify-content: center; align-items: center;
+  border-radius: 50%; color: var(--green); border: 1px solid #95afa1; flex-shrink: 0;
+  font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.turn-action[aria-current] .turn-number { color: #fff; background: var(--green); border-color: var(--green) }
+.turn-text { padding-top: 2px; overflow-wrap: anywhere; min-width: 0 }
+.turn-text small {
+  color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  font-weight: 400; font-size: 13px; line-height: 1.5; overflow: hidden; margin-top: 4px;
+}
+.from { font-size: 12px; font-weight: 400; color: var(--muted); display: block }
+.trunk,.twig {
+  position: absolute; top: -5px; bottom: 0; border-left: 1px solid #a0b5a7; width: 10px; pointer-events: none
+}
+.twig { height: 28px; border-bottom: 1px solid #a0b5a7; border-radius: 0 0 0 6px }
+.empty { font-size: 14px; color: var(--muted); margin: 14px 8px 8px }
+.more { gap: 6px; font-size: 14px; color: var(--green); font-weight: 600; display: flex; align-items: center; margin: 0 0 10px }
+.more .icon { width: 17px }
+.offline { margin: 18px 6px 0; display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 13px; line-height: 1.55 }
+.offline .icon { margin-top: 2px; width: 17px; height: 17px }
+#source { color: var(--muted); margin-top: 18px; font-size: 13px; overflow-wrap: anywhere }
+#tree-toggle { display: none }
+footer { border-top: 1px solid var(--faint); padding: 24px 0 42px; font-size: 14px; color: var(--muted) }
+footer strong { color: var(--green); font-weight: 600 }
+dialog {
+  border: 1px solid var(--faint); max-width: min(100% - 32px, 565px);
+  max-height: calc(100dvh - 36px); width: 100%; padding: 30px;
+  border-radius: 14px; color: var(--ink); background: var(--sheet); box-shadow: 0 18px 80px #10201a29;
+}
+dialog::backdrop { background: #11281f66; backdrop-filter: blur(3px) }
+body:has(dialog[open]) { overflow: hidden }
+dialog .eyebrow { margin-bottom: 0 }
+dialog h2 { line-height: 1.22; font-size: 28px; overflow-wrap: anywhere; margin: 10px 0 18px }
+.close { padding: 8px; min-height: 36px; margin: -5px -5px -5px auto }
+label { font-size: 14px; font-weight: 600; display: block; margin-bottom: 8px }
+textarea {
+  display: block; width: 100%; min-height: 132px; resize: vertical; font-size: 17px;
+  background: #fff; border: 1px solid #85998c; border-radius: 7px; padding: 12px;
+}
+textarea::placeholder { color: var(--muted) }
+textarea[aria-invalid="true"] { border-color: var(--rust) }
+.form-info { font-size: 13px; color: var(--muted); margin-top: 8px }
+.form-info .count { float: right; margin-left: 16px }
+.error { color: var(--rust); font-size: 14px; font-weight: 550; margin-top: 12px }
+.form-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px }
+.discard { color: var(--rust); margin-right: auto }
+#books { margin-top: 20px; display: grid; gap: 4px }
+#books button { padding: 12px; border-radius: 8px; overflow-wrap: anywhere; text-align: left; border: 1px solid var(--faint) }
+#books button:hover,#books button[aria-current] { background: var(--wash) }
+#books small { display: block; color: var(--green); margin-bottom: 3px }
+#books span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+#status {
+  position: fixed; pointer-events: none; bottom: 20px; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 36px); z-index: 3;
+  padding: 12px 18px; background: var(--ink); color: #fff; border-radius: 8px; font-size: 14px;
+}
+#status:empty { padding: 0 }
+@media (max-width: 1060px) {
+  :root { --gap: 44px; --columns: minmax(0, 1fr) 285px }
+  .wrap { width: 91% }
+  .art { padding: 0; margin-top: 10px }
+  .branches { padding: 20px 17px 8px }
+  .question { font-size: 21px }
+  .examples { gap: 3px }
+  .examples button { padding-inline: 7px; gap: 5px }
+}
+@media (max-width: 880px) {
+  :root { --gap: 24px; --columns: 1fr }
+  .wrap { width: min(90%, 715px) }
+  .bar { min-height: 74px }
+  .actions { gap: 6px }
+  .brand { font-size: 24px; gap: 6px }
+  .brand svg { width: 32px }
+  .button { padding: 9px 12px }
+  .actions .button.primary { padding-inline: 13px }
+  .hero { grid-template-columns: minmax(0, 1fr) min(28%, 196px); padding: 32px 0 22px; gap: 18px }
+  .hero-copy { display: contents }
+  .topic { min-width: 0 }
+  .art { grid-column: 2; grid-row: 1; align-self: center; margin: 0 }
+  .examples { grid-column: 1/-1; margin: 0 }
+  .main { padding: 22px 0 42px; gap: 28px }
+  .sidebar { position: static; grid-row: 1 }
+  .tree-head { display: none }
+  #tree-toggle { display: flex; padding: 12px 16px; width: 100%; gap: 10px; align-items: center; color: var(--green); font-weight: 600 }
+  #tree-toggle .count { margin-left: auto }
+  #tree-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg) }
+  .branches { padding: 0; border-radius: 8px }
+  #tree-toggle[aria-expanded="false"] + .tree { display: none }
+  .tree { margin: 0; padding: 0 12px 12px }
+  .offline { display: none }
+  .more { margin-bottom: 14px }
+  .lens { width: 100%; margin: 0; padding-inline: 0 }
+  .lens:hover { background: none }
+}
+@media (max-width: 650px) {
+  .actions .button:not(.primary) { padding: 8px; min-width: 36px; border: 0 }
+  .actions .label { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden }
+  h1 { font-size: clamp(31px, 5.6vw, 36px) }
+  h2 { font-size: 28px }
+  .hero { grid-template-columns: minmax(0, 1fr) 22% }
+  .eyebrow { font-size: 11px; margin-bottom: 14px }
+  .question { font-size: 20px }
+  .lenses { margin-top: 18px }
+  .lens { grid-template-columns: 25px 1fr 18px; gap: 10px; padding: 20px 0 }
+  .lens .symbol { width: 22px; height: 22px }
+  .lens .arrow { width: 18px; height: 18px }
+  dialog { padding: 22px }
+  dialog h2 { font-size: 24px }
+  .form-buttons .button { padding-inline: 9px }
+}
+@media (max-width: 510px) {
+  .wrap { width: calc(100% - 38px) }
+  .bar { min-height: 66px }
+  .brand { font-size: 21px; letter-spacing: -.9px; gap: 4px }
+  .brand svg { width: 26px }
+  .actions { gap: 1px }
+  .actions .button.primary { gap: 4px; padding: 7px 11px; min-height: 38px; margin-left: 3px }
+  .actions .button.primary .icon { width: 17px }
+  .hero { display: block; position: relative; padding: 27px 0 19px }
+  .art { position: absolute; width: 80px; height: 67px; right: 4px; top: 5px }
+  .hero .eyebrow { margin: 0 83px 24px 0; min-height: 24px }
+  .hero .crumb { margin-right: 88px }
+  h1 { font-size: clamp(28px, 7.55vw, 35px); line-height: 1.15 }
+  .examples { margin: 19px -3px 0; justify-content: space-between; gap: 0 }
+  .examples button { font-size: 13px; padding: 8px 6px; gap: 4px }
+  .examples > span { display: none }
+  .main { padding-top: 18px; gap: 25px }
+  .hint { font-size: 14px }
+  .note p { font-size: 19px }
+  .form-buttons { flex-wrap: wrap }
+  .form-buttons .discard { font-size: 13px; padding-inline: 0 }
+}
+@media (max-width: 370px) {
+  .wrap { width: calc(100% - 28px) }
+  .brand { font-size: 17px; white-space: nowrap }
+  .actions .button.primary { padding-inline: 7px }
+  .actions .button:not(.primary) { min-width: 31px; padding-inline: 5px }
+  .examples .icon { width: 15px }
+  .examples button { padding: 6px 3px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M2.5 18v-13h7l2.5 3h9v3M2.5 19h17l3-8h-17z"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q6 3 2 4v15q6-1 10 2 4-3 10-2V4q-4-1-10 2v15"/></symbol>
+  <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="11" r="2.5"/><circle cx="6" cy="19" r="2.5"/><path d="M6 7.5v9m0-8q0 2.5 4 2.5h5.5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/><rect x="4" y="10" width="16" height="11" rx="2"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><path d="M4 21V4h16v17M4 12h16M12 4v17M2 21h20"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M3 7h14v5a7 7 0 0 1-14 0zM17 8h2a3 3 0 0 1 0 6h-2M3 21h15"/></symbol>
+  <symbol id="i-drums" viewBox="0 0 24 24"><ellipse cx="12" cy="10" rx="9" ry="3"/><path d="M3 10v8a9 3 0 0 0 18 0v-8M4 12l4 8 4-7 4 7 4-8M8 8 3 2m12 6 6-6"/></symbol>
+  <symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 21v-8Q2 15 2 5q10 0 10 8 0-10 10-11 0 11-10 11ZM7 21h10"/></symbol>
+  <symbol id="clarify" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6.5 10a3.5 3.5 0 0 1 3.5-3.5"/></symbol>
+  <symbol id="rival" viewBox="0 0 24 24"><path d="M12 21v-4C12 8 4 12 4 4m-3 3 3-3 3 3m5 10c0-9 8-5 8-13m3 3-3-3-3 3"/></symbol>
+  <symbol id="compare" viewBox="0 0 24 24"><circle cx="8.2" cy="12" r="6.8"/><circle cx="15.8" cy="12" r="6.8"/></symbol>
+  <symbol id="support" viewBox="0 0 24 24"><path d="M4 20C2 9 7 5 21 3c0 13-5 18-17 17Zm-2 2L16 8m-6 6V9m0 5h5"/></symbol>
+  <symbol id="surprise" viewBox="0 0 24 24"><path d="M12 1C11 9 10 11 1 12c9 1 10 3 11 11 1-8 2-10 11-11-9-1-10-3-11-11ZM4 2v4M2 4h4m14 14v4m-2-2h4"/></symbol>
+  <symbol id="unclear" viewBox="0 0 24 24"><path d="M2 17c6 3 14-14 8-14C4 3 4 21 14 21s9-19 2-15c-5 3-3 14 6 10"/></symbol>
+  <symbol id="open" viewBox="0 0 24 24"><path d="M1 15h22M5 19h14M6 15a6 6 0 1 1 12 0M12 2v3M3 6l2 2m16-2-2 2"/></symbol>
+  <!-- Reusable ink leaves, fine hatching and warm paper washes. -->
+  <pattern id="hatch" width="4" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+    <path d="M0 0v5" stroke="currentColor" stroke-width="1.2"/>
+  </pattern>
+  <pattern id="dots" width="5" height="4" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r=".55" fill="currentColor"/><circle cx="3.5" cy="3" r=".55" fill="currentColor"/>
+  </pattern>
+  <g id="leaf">
+    <path d="M0 0Q-5-27 32-25Q25-3 0 0Z" fill="currentColor"/>
+    <path d="M0 0Q10-15 27-22m-17 11 2-9m4 4 8-1" stroke="#f0f1da" stroke-width=".85" fill="none"/>
+  </g>
+  <g id="sprig">
+    <path d="M0 0Q-26-62 13-113" stroke="currentColor" stroke-width="2" fill="none"/>
+    <use href="#leaf" transform="translate(-8 -33) scale(-1.2 1.2)"/>
+    <use href="#leaf" transform="translate(-9 -44) rotate(16) scale(1.08)"/>
+    <use href="#leaf" transform="translate(-6 -66) rotate(14) scale(-.92 .92)"/>
+    <use href="#leaf" transform="translate(-3 -75) rotate(12) scale(.95)"/>
+    <use href="#leaf" transform="translate(4 -94) rotate(-20) scale(.88)"/>
+  </g>
+  <g id="sun">
+    <circle cx="0" cy="0" r="37" fill="#e28a58"/>
+    <circle cx="0" cy="0" r="37" fill="url(#dots)" opacity=".5" color="#934127"/>
+  </g>
+  <g id="spark" stroke="#bd5934" fill="none" stroke-width="1.5" stroke-linecap="round">
+    <path d="M-6 0H6M0-6V6"/>
+  </g>
+  <symbol id="art-window" viewBox="0 0 350 275">
+    <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#ecedda" stroke="none" d="M98 35h148v182H98z"/>
+      <path fill="url(#dots)" opacity=".15" stroke="none" d="M98 35h148v182H98z"/>
+      <use href="#sun" x="204" y="86" stroke="none"/>
+      <g fill="#c8d8be" stroke="none">
+        <path d="M97 169q58-40 95-8l48-7 5 59H97"/>
+        <path d="M123 212q71-89 123-85v85" fill="#8cb19b"/>
+        <path d="M117 212q64-46 129-59v59" fill="url(#hatch)"/>
+      </g>
+      <path d="M144 175q58-45 101-47m-124 58q20-21 39-22" stroke-width="1.2"/>
+      <path d="M88 221V27h166v194zM98 214V36h147v178z" fill-rule="evenodd" stroke-width="2.1" fill="#fff9e7"/>
+      <path d="M93 30h157v184" stroke-width="1.5"/>
+      <path d="M171 35v179h-5V35zM99 119h145v6H99z" fill="#fff9e7" stroke-width="1.5"/>
+      <path d="M98 36 30 10v223l68-19z" stroke-width="2.2" fill="#faf8f0"/>
+      <path d="M38 22v200l55-14V42z" fill="#e2ebde" stroke-width="1.7"/>
+      <path d="M39 45v176l54-13v-63z" fill="url(#hatch)" opacity=".28" stroke="none"/>
+      <path d="M36 117l58 2v7H36z" fill="#fff9e7" stroke-width="1.4"/>
+      <path d="M30 10h-5v223h5m12-188v68m1 19v77m9-170 20 7" stroke-width="1.6"/>
+      <path d="M40 129v19m-5-19v19" stroke-width="3"/>
+      <path d="M68 222h224v6H62zm8 6v5h203v-5" fill="#f9f7e9" stroke-width="1.7"/>
+      <path d="M73 230h202m-229 9h47m9 0h66m-19 5h27m7-5h85" opacity=".68"/>
+      <g stroke-width="1.7">
+        <path d="M8 167c26 5 79-35 111-24 28 10-12 43-16 18-3-22 35-47 50-25 18 28-16 50-33 48-22-2-39-11-62 2" stroke="#faf8f0" stroke-width="5.4"/>
+        <path d="M8 167c26 5 79-35 111-24 28 10-12 43-16 18-3-22 35-47 50-25 18 28-16 50-33 48-22-2-39-11-62 2"/>
+        <path d="M65 179q18-4 36 0m-78-2 14-7m126-30q3 15-8 28" stroke-width="1.2"/>
+      </g>
+      <path d="M119 74q7-2 11 5 2-9 11-11m-3 21q5-3 10 3 2-6 7-7" stroke-width="1.6"/>
+      <use href="#spark" x="280" y="61"/>
+      <use href="#spark" transform="translate(300 83) scale(.67)"/>
+      <use href="#spark" transform="translate(7 132) scale(.7)"/>
+      <g stroke="none">
+        <use href="#sprig" transform="translate(269 190) rotate(14) scale(.94)"/>
+        <use href="#sprig" transform="translate(260 192) rotate(-37) scale(.76)"/>
+        <use href="#sprig" transform="translate(267 189) rotate(52) scale(.61)"/>
+      </g>
+      <path d="M231 182l9 44q26 5 53 0l7-44z" fill="#d6744a" stroke-width="1.9"/>
+      <path d="M237 191l6 34q9 2 18 2l-5-36" fill="url(#hatch)" stroke="none"/>
+      <path d="M229 180q38-4 74 0v10q-33 3-74 0z" fill="#e69769" stroke-width="1.7"/>
+      <path d="M224 231h80m-28 5h42m-33 5h9m-62 0h21"/>
+      <path d="M53 249h30m16 5h18m79-4h60m-98 7h52" opacity=".5"/>
+    </g>
+  </symbol>
+  <symbol id="art-cup" viewBox="0 0 350 275">
+    <use href="#sun" transform="translate(247 79) scale(1.42)"/>
+    <g stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="176" cy="220" rx="135" ry="17" fill="#e9eddd"/>
+      <ellipse cx="166" cy="218" rx="101" ry="10" fill="url(#hatch)"/>
+      <path d="M226 120q81-33 65 18-10 35-69 48l6-13q43-16 49-35 10-29-53-5z" fill="#fff6df"/>
+      <path d="M70 104q2 71 46 99v13q43 9 83 0v-13q45-32 48-99z" fill="#e1e9d8"/>
+      <path d="M73 118q8 65 43 85 31 6 83 0-61-6-81-82" stroke="none" fill="url(#hatch)"/>
+      <ellipse cx="158.5" cy="104" rx="88.5" ry="15" fill="#fff6df"/>
+      <ellipse cx="158.5" cy="105" rx="83" ry="10" fill="#935538"/>
+      <path d="M125 119l26 20-8 17 23 19-8 30m-7-66 29-5 17-17m-31 58 28-4 15 24" stroke="#b7542b" stroke-width="4"/>
+      <path d="M137 94c-42-42 52-38 16-78m14 75q-18-22 7-44M115 81q-11-13 2-25"/>
+      <path d="M97 247h72m-28 6h52m29-10h35" stroke-width="1"/>
+    </g>
+    <use href="#spark" x="63" y="62"/><use href="#spark" x="40" y="84"/>
+    <use href="#leaf" transform="translate(230 217) rotate(40)"/><use href="#leaf" transform="translate(238 217)"/>
+  </symbol>
+  <symbol id="art-drums" viewBox="0 0 350 275">
+    <use href="#sun" transform="translate(202 132) scale(2.4)"/>
+    <g stroke="currentColor" stroke-width="2.5" fill="#e0eadb" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M86 134v72a91 27 0 0 0 182 0v-72"/>
+      <path d="M86 134v72a91 27 0 0 0 86 27v-85z" fill="url(#hatch)" stroke="none"/>
+      <path d="M86 194a91 27 0 0 0 182 0v12a91 27 0 0 1-182 0z" fill="#e6996f"/>
+      <path d="M86 143a91 27 0 0 0 182 0v-12a91 27 0 0 1-182 0z" fill="#e6996f"/>
+      <ellipse cx="177" cy="131" rx="91" ry="27" fill="#fff9e9"/>
+      <ellipse cx="177" cy="131" rx="83" ry="22" stroke-width="1" fill="url(#dots)" opacity=".4"/>
+      <path d="M89 197l14-37 25 57 22-47 27 51 30-51 23 46 20-55 16 37" fill="none" stroke-width="3.5"/>
+      <path d="M51 38l1-6 95 91-5 4zm251 0 3-6-102 92 5 5z" fill="#c8734c"/>
+      <circle cx="147" cy="127" r="8" fill="#bf613f"/><circle cx="200" cy="130" r="8" fill="#bf613f"/>
+      <path d="M46 134q-15 22 0 46m14-40q-10 14 0 29m231-53q16 19 3 52m10-60q20 29 4 65m-188 66h111m-84 8h121" fill="none" stroke-width="1.6"/>
+    </g>
+    <use href="#spark" x="140" y="36"/><use href="#spark" x="120" y="54"/>
+  </symbol>
+  <symbol id="art-seed" viewBox="0 0 350 275">
+    <use href="#sun" transform="translate(214 114) scale(2)"/>
+    <use href="#sprig" transform="translate(161 191) rotate(9) scale(1.28)"/>
+    <g fill="#e2996b" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M67 174q60-65 98 11 61-58 114 2-66 83-121 14-54 60-91-27Z"/>
+      <path d="M67 174q60-65 98 11-56-45-98-11zm90 28q65 34 122-15-66 83-122 15z" fill="url(#hatch)"/>
+      <path fill="none" d="M160 200q14 13 3 29-14 23 20 27m-18-31q-1 18 20 9m-26 3q-11-12-27 5m-20-74q17-7 27 6m91 2 21 7"/>
+      <path d="M32 207h38m-14 14h19m10 10h34m134-11h38m-73 15h46m13-35h46" stroke-width="1.2"/>
+    </g>
+    <use href="#spark" x="52" y="80"/><use href="#spark" x="78" y="64"/>
+  </symbol>
+  <symbol id="art-personal" viewBox="0 0 350 275">
+    <use href="#sun" transform="translate(178 129) scale(2.62)"/>
+    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="14" d="M105 102c0-88 148-90 148-5 0 53-79 42-79 104"/>
+    <circle cx="174" cy="237" r="13" fill="currentColor"/>
+    <use href="#sprig" transform="translate(125 225) rotate(-31) scale(.9)"/>
+    <use href="#sprig" transform="translate(215 225) rotate(33) scale(.75)"/>
+    <path d="M68 237h75m61 0h77m-170 17h115" stroke="currentColor" stroke-width="1.5"/>
+    <use href="#spark" x="68" y="51"/><use href="#spark" x="286" y="108"/>
+  </symbol>
+</defs>
+</svg>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 42 50" aria-hidden="true">
+        <path d="M8 14C9 1 31 0 32 13c1 11-13 10-13 24" stroke="currentColor" stroke-linecap="round" stroke-width="4.5" fill="none"/>
+        <use href="#leaf" transform="translate(19 34) rotate(2) scale(-.55 .55)"/>
+        <use href="#leaf" transform="translate(20 38) rotate(3) scale(.63 .55)"/>
+        <circle cx="19" cy="44.5" r="3.5" fill="#ae4c2d"/>
+      </svg>
+      <span>Keep Ask <em>Why</em></span>
+    </div>
+    <div class="actions">
+      <button type="button" class="button" id="open-json" title="Open a JSON notebook">
+        <svg class="icon" aria-hidden="true"><use href="#folder"/></svg>
+        <span class="label">Open JSON</span>
+      </button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <button type="button" class="button outline" id="download" title="Save this notebook as JSON">
+        <svg class="icon" aria-hidden="true"><use href="#save"/></svg>
+        <span class="label">Save JSON</span>
+      </button>
+      <button type="button" class="button primary" id="new">
+        <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+        <span><span id="new-text">New</span><span class="label"> question</span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<noscript><p class="wrap">Please enable JavaScript to use this notebook offline.</p></noscript>
+<main class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-copy">
+      <div class="topic">
+        <button type="button" id="parent" class="crumb" hidden></button>
+        <p class="eyebrow" id="kicker">Starting question</p>
+        <h1 id="title" dir="auto" tabindex="-1"></h1>
+        <div class="note" id="note" hidden>
+          <span class="lens-name">Observation</span>
+          <p id="note-text" dir="auto"></p>
+        </div>
+      </div>
+      <nav class="examples" id="choices" aria-label="Example notebooks">
+        <span>Examples</span>
+      </nav>
+    </div>
+    <figure class="art" aria-hidden="true"><svg viewBox="0 0 350 275"><use id="illustration" href="#art-window"/></svg></figure>
+  </section>
+  <div class="main">
+    <section aria-labelledby="prompt">
+      <h2 id="prompt">Choose a follow-up</h2>
+      <p class="hint" id="hint">Pick a question and add an observation to start a new branch.</p>
+      <ol class="lenses" id="lenses"></ol>
+      <p id="source" dir="auto"></p>
+    </section>
+    <aside class="sidebar" aria-label="Notebook navigation">
+      <button type="button" class="more" id="library" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#book"/></svg>
+        <span id="library-text"></span>
+      </button>
+      <nav class="branches" aria-label="Branches">
+        <div class="tree-head">
+          <h2>Branches</h2><span id="count" class="count"></span>
+        </div>
+        <button type="button" aria-expanded="false" aria-controls="tree" id="tree-toggle">
+          <svg class="icon" aria-hidden="true"><use href="#branch"/></svg>Branches
+          <span class="count" id="current-turn"></span>
+          <svg class="icon chevron" aria-hidden="true"><use href="#down"/></svg>
+        </button>
+        <ol class="tree" id="tree"></ol>
+      </nav>
+      <div class="offline">
+        <svg class="icon" aria-hidden="true"><use href="#lock"/></svg>
+        <p id="save-hint">Changes stay in this tab. Save a JSON file to pick up where you left off.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="wrap">
+  <strong>Works offline.</strong> New questions use fixed prompts. Save a JSON file before closing this tab to keep your notes.
+</footer>
+<dialog id="editor" aria-labelledby="form-title">
+  <form id="form" novalidate>
+    <div class="row">
+      <p class="eyebrow" id="form-label"></p>
+      <button type="button" class="button close" aria-label="Close" data-close>
+        <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
+      </button>
+    </div>
+    <h2 id="form-title" dir="auto"></h2>
+    <label for="entry" id="entry-label"></label>
+    <textarea autofocus id="entry" dir="auto" required aria-describedby="form-info form-error" rows="4"></textarea>
+    <div id="form-info" class="form-info">
+      <span class="count" id="length"></span>
+      <span>Seven offline prompts will follow. Drafts stay in this tab.</span>
+    </div>
+    <p id="form-error" role="alert" class="error" hidden></p>
+    <div class="form-buttons">
+      <button class="button discard" type="button" id="discard" hidden>Discard draft</button>
+      <button class="button" type="button" id="later" data-close>Cancel</button>
+      <button class="button primary" type="submit" id="submit">Add branch</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="collection" aria-labelledby="collection-title">
+  <div class="row">
+    <h2 id="collection-title">Notebooks in this tab</h2>
+    <button type="button" class="button close" aria-label="Close" data-close>
+      <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
+    </button>
+  </div>
+  <p class="hint">Switch notebooks here. Save each one separately before you close the tab.</p>
+  <div id="books"></div>
+</dialog>
+<dialog id="message" aria-labelledby="message-title" aria-describedby="message-body">
+  <h2 id="message-title"></h2>
+  <p id="message-body"></p>
+  <div class="form-buttons"><button type="button" class="button primary" data-close>Close</button></div>
+</dialog>
+<div id="status" role="status"></div>
+<!-- Rebuild the embedded, offline examples with python3 tools/embed_examples.py. -->
+<script id="examples" type="application/json">
+{
+"window": {
+  "format": "keep-ask-why/1",
+  "seed": "Why can the same words, 'It's cold in here', prompt one person to close a window and another simply to agree?",
+  "turns": [
+    {
+      "parent": null,
+      "via": null,
+      "note": "",
+      "source": "codex",
+      "questions": {
+        "clarify": "What would someone who “simply” agrees say or do in the next few seconds?",
+        "rival": "Could both listeners hear a request to close the window but differ over whether it’s their place to close it?",
+        "compare": "If you asked each listener privately what the speaker wanted them to do, if anything, would both mention closing the window, just one, or neither?",
+        "support": "If both heard a request, would the person who only agreed respond differently in their own home?",
+        "surprise": "If only one heard a request, would the other hear one if the speaker glanced toward the window while speaking?",
+        "unclear": "If neither heard a request, how could you tell how much the person closing the window was responding to their own discomfort and how much to the speaker’s?",
+        "open": "How do people come to understand when describing how they feel counts as asking someone for help?"
+      }
+    },
+    {
+      "parent": 1,
+      "via": "support",
+      "note": "Imagined result. Both listeners heard a request. Only the listener who owned the room acted.",
+      "source": "codex",
+      "questions": {
+        "clarify": "When you say both listeners ‘heard a request,’ who did each think was being asked to act?",
+        "rival": "Could the person who closed the window simply have been closer to the latch?",
+        "compare": "With the same speaker and the listener seated beside the window each time, would the listener close it more often at home than as a guest?",
+        "support": "If they closed it only at home, would explicit permission from the host change what they did as a guest?",
+        "surprise": "If they closed it in both homes, what would they do in each if they had to get up and cross the room?",
+        "unclear": "If they only agreed in both homes, how could you tell whether they expected someone else to act or preferred the window open?",
+        "open": "How do people work out whose responsibility it is to act when a request names neither the person nor the action?"
+      }
+    },
+    {
+      "parent": 1,
+      "via": "surprise",
+      "note": "Alternative imagined result. Only one listener interpreted the comment as a request, even when they swapped seats.",
+      "source": "codex",
+      "questions": {
+        "clarify": "Where do you picture the speaker looking just before and after that “glance” at the window?",
+        "rival": "Could the listener take the glance as a clue about why the room is cold without hearing a request to close the window?",
+        "compare": "With the words and tone held steady, how would the second listener describe what the speaker wanted with and without a glance at the window?",
+        "support": "If the glance made the words sound like a request, would the listener hear the same request from a glance alone?",
+        "surprise": "If the listener still heard only a comment, what did they notice about where the speaker looked?",
+        "unclear": "How could you tell whether the listener heard a request meant for someone else or heard no request at all?",
+        "open": "How might a history of sharing a room shape what two people hear in “It’s cold in here”?"
+      }
+    }
+  ]
+},
+"cup": {
+  "format": "keep-ask-why/1",
+  "seed": "If every broken piece of my favorite cup is replaced, when does it become another cup?",
+  "turns": [
+    {
+      "parent": null,
+      "via": null,
+      "note": "",
+      "source": "editorial example",
+      "questions": {
+        "clarify": "Which part of the cup would you reach for first to see whether it was yours?",
+        "rival": "Could its history matter more to you than the clay you can still touch?",
+        "compare": "If the old pieces were reassembled beside the repaired cup, which would you choose for breakfast?",
+        "support": "If you chose the repaired cup, would a repair you never saw change your answer?",
+        "surprise": "If you chose the original clay, how many pieces could be missing before you chose differently?",
+        "unclear": "Would the person who made the cup and the person who grew up with it draw the same line?",
+        "open": "What would you hope a friend would remember about you if every photograph disappeared?"
+      }
+    }
+  ]
+},
+"drums": {
+  "format": "keep-ask-why/1",
+  "seed": "Why does a crowd of uneven drummers sometimes sound like a single steady beat?",
+  "turns": [
+    {
+      "parent": null,
+      "via": null,
+      "note": "",
+      "source": "editorial example",
+      "questions": {
+        "clarify": "What would you count to decide whether the beat is steady?",
+        "rival": "Could the average stay steady even if the drummers cannot hear each other?",
+        "compare": "What changes if we shuffle the starting times of individual recordings but leave every player’s rhythm intact?",
+        "support": "If the beat survives shuffling, how few drummers would be enough for us to hear it?",
+        "surprise": "If it vanishes, how could we separate following a conductor from listening to one another?",
+        "unclear": "Do two rhythms with the same average spacing also have the same pattern of pauses?",
+        "open": "When we hear a group as one, what happens to the individuality of each player?"
+      }
+    }
+  ]
+},
+"seed": {
+  "format": "keep-ask-why/1",
+  "seed": "What makes a sleeping seed alive when it looks as still as a stone?",
+  "turns": [
+    {
+      "parent": null,
+      "via": null,
+      "note": "",
+      "source": "editorial example",
+      "questions": {
+        "clarify": "If we could watch a seed for one minute, one winter, or ten years, what might each view miss?",
+        "rival": "Does being alive depend on what the seed is doing now, or on what it could do when conditions change?",
+        "compare": "If two seeds look alike and only one sprouts on a damp cloth, what could we learn from a second test?",
+        "support": "If a seed sprouts after years of stillness, what did it have to keep intact through those years?",
+        "surprise": "If it does not sprout, which conditions would we change before deciding it was never alive?",
+        "unclear": "What could help us tell a living seed in the wrong conditions from a seed that has died?",
+        "open": "What matters to us about calling something alive, beyond our ability to predict what it will do?"
+      }
+    }
+  ]
+}
+}
+</script>
+<script>
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const examples = JSON.parse($("examples").textContent);
+  const names = { window: "Window", cup: "Cup", drums: "Drummers", seed: "Seed" };
+  const labels = {
+    clarify: "Clarify", rival: "Another explanation", compare: "Compare",
+    support: "If it fits", surprise: "If it doesn’t", unclear: "If it’s unclear",
+    open: "Look beyond"
+  };
+  const directions = Object.keys(labels);
+  const format = "keep-ask-why/1";
+  const maxTurns = 128, maxText = 1200, maxBytes = 2000000;
+
+  // Match why.py's notebook schema. Count Unicode code points, including on phones.
+  const lengthOf = text => Array.from(text).length;
+  function check(ok, message) {
+    if (!ok) throw new Error(message);
+  }
+  function clean(value, field, limit = maxText) {
+    check(typeof value === "string", field + " must contain text.");
+    check(lengthOf(value) <= limit, field + " must be at most " + limit + " characters.");
+    check(!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]/u.test(value),
+      field + " contains unreadable characters.");
+    const text = value.replace(/\p{White_Space}+/gu, " ").replace(/^ | $/g, "");
+    check(text.length, field + " must contain text.");
+    return text;
+  }
+  function fields(object, keys, description) {
+    check(object && typeof object === "object" && !Array.isArray(object) &&
+      Object.keys(object).length === keys.length &&
+      keys.every(k => Object.prototype.hasOwnProperty.call(object, k)),
+      "Unexpected or missing fields in " + description + ".");
+  }
+  function fold(text) {
+    // Compare like Python str.casefold(), including ligatures and Greek final sigma.
+    return Array.from(text, c => {
+      if (c === "ı") return c;
+      if (c === "ẞ") return "ss";
+      return c.toUpperCase().toLowerCase();
+    }).join("");
+  }
+  function validate(book) {
+    fields(book, ["format", "seed", "turns"], "this notebook");
+    check(book.format === format, "This notebook needs the keep-ask-why/1 format.");
+    const seed = clean(book.seed, "The starting question");
+    check(Array.isArray(book.turns) && book.turns.length >= 1 && book.turns.length <= maxTurns,
+      "A notebook must have between 1 and " + maxTurns + " turns.");
+    const turns = book.turns.map((turn, i) => {
+      const tag = "turn " + (i + 1);
+      fields(turn, ["parent", "via", "note", "source", "questions"], tag);
+      const {parent, via} = turn;
+      if (i === 0) {
+        check(parent === null && via === null && turn.note === "", "The first turn must start at the seed.");
+      } else {
+        check(Number.isInteger(parent) && parent >= 1 && parent <= i, "Invalid parent in " + tag + ".");
+        check(directions.includes(via), "Unknown direction in " + tag + ".");
+      }
+      const note = i === 0 ? "" : clean(turn.note, "The observation in " + tag);
+      const source = clean(turn.source, "The source in " + tag, 90);
+      fields(turn.questions, directions, "the questions in " + tag);
+      const questions = {}, seen = new Set();
+      for (const key of directions) {
+        const text = clean(turn.questions[key], "The question in " + tag, 420);
+        check(lengthOf(text) >= 4 && /[?？؟]$/.test(text),
+          "Each prompt in " + tag + " needs at least four characters and a final question mark.");
+        const folded = fold(text);
+        check(!seen.has(folded), "Repeated question in " + tag + ".");
+        seen.add(folded);
+        questions[key] = text;
+      }
+      return {parent, via, note, source, questions};
+    });
+    return {format, seed, turns};
+  }
+
+  // The same deterministic English prompts as why.offline. No model is called here.
+  function offline(seed, via, note) {
+    const words = note || seed;
+    const short = lengthOf(words) > 90 ? Array.from(words).slice(0, 88).join("").replace(/ +$/, "") + "…" : words;
+    const focus = short.replace(/[?.!？؟]+$/, "") || short;
+    const start = "Thinking about “" + focus + "”, ";
+    if (!note) {
+      return {
+        clarify: start + "what would a child actually see or hear in one example?",
+        rival: "Why might two people who saw the very same thing explain it differently?",
+        compare: "Which two cases would look alike under one story and different under the other?",
+        support: "If the first explanation fits, where would it be most likely to fail next?",
+        surprise: "If the opposite happens, which step would you test separately before changing your mind?",
+        unclear: "If both stories fit, what did your way of recording the result leave out?",
+        open: "Even if the comparison settled the facts, what part of the original question would still matter to you?"
+      };
+    }
+    const openings = {
+      clarify: "what is the smallest change that would make the example stop fitting?",
+      rival: "which detail would one account predict and the other miss?",
+      compare: "what should we have written down before looking at the outcome?",
+      support: "where else should the same explanation work without adjustment?",
+      surprise: "which assumption can we remove and still explain the earlier cases?",
+      unclear: "which two changes were bundled together?",
+      open: "when in your life did this question first matter to you?"
+    };
+    return {
+      clarify: start + openings[via],
+      rival: "Why might “" + focus + "” happen even if your first explanation were wrong?",
+      compare: "Which detail of this new observation could you change while keeping the rest familiar?",
+      support: "Where would you expect the pattern to survive a change of setting?",
+      surprise: "If it disappeared, how would you tell a real exception from a change in how you looked?",
+      unclear: "Which part would you want two observers to record independently?",
+      open: "What matters to you about this observation that a repeat of it could never settle?"
+    };
+  }
+  function appendTurn(book, parent, via, note) {
+    check(book.turns.length < maxTurns, "Save this notebook and start a new one after 128 turns.");
+    const questions = offline(book.seed, via, note);
+    return validate({...book, turns: [...book.turns, {parent, via, note, source: "offline", questions}]});
+  }
+
+  // Everything stays in memory. Notebook JSON includes completed turns only.
+  function session(book, example = null) {
+    return {book, example, turn: 1, dirty: false, drafts: new Map()};
+  }
+  const notebooks = Object.keys(names).map(key => session(validate(examples[key]), key));
+  let active = notebooks[0];
+  let seedDraft = "", editing = null, statusTimer;
+  const current = () => active.book.turns[active.turn - 1];
+  const draftKey = via => active.turn + "-" + via;
+  const unsaved = item => item.dirty || item.drafts.size > 0;
+  function warn(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+  function updateSafety() {
+    if (seedDraft || notebooks.some(unsaved)) window.addEventListener("beforeunload", warn);
+    else window.removeEventListener("beforeunload", warn);
+    const n = notebooks.filter(unsaved).length;
+    $("library").hidden = notebooks.length === 4 && !n;
+    $("library-text").textContent = "Notebooks in this tab" + (n ? " · " + n + " unsaved" : "");
+    $("save-hint").textContent = unsaved(active)
+      ? "Changes stay in this tab. Finish drafts, then save a JSON file before closing."
+      : "Changes stay in this tab. Save a JSON file to pick up where you left off.";
+    $("new").title = seedDraft ? "Continue your draft question" : "Start a new question";
+    $("new").setAttribute("aria-label", seedDraft ? "Continue draft question" : "New question");
+    $("new-text").textContent = seedDraft ? "Draft" : "New";
+  }
+
+  // Imported strings are always inserted as plain text, including in dialogs.
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function icon(id, className = "") {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS(node.namespaceURI, "use");
+    use.setAttribute("href", "#" + id);
+    node.setAttribute("class", "icon " + className);
+    node.setAttribute("aria-hidden", "true");
+    node.append(use);
+    return node;
+  }
+  function dismissStatus() {
+    clearTimeout(statusTimer);
+    $("status").textContent = "";
+  }
+  document.addEventListener("pointerdown", dismissStatus);
+  document.addEventListener("keydown", dismissStatus);
+  function announce(text) {
+    clearTimeout(statusTimer);
+    $("status").textContent = text;
+    statusTimer = setTimeout(dismissStatus, 4600);
+  }
+  function message(title, text) {
+    $("message-title").textContent = title;
+    $("message-body").textContent = text;
+    $("message").showModal();
+  }
+  function setTopic() {
+    const {parent, via, note} = current();
+    const title = parent ? active.book.turns[parent - 1].questions[via] : active.book.seed;
+    $("title").classList.toggle("long", lengthOf(title) > 145);
+    $("title").textContent = title;
+    if (active.example === "window" && !parent) {
+      const quote = "'It's cold in here'";
+      const [before, after] = title.split(quote);
+      if (after !== undefined) $("title").replaceChildren(before, element("em", "", quote), after);
+    }
+    $("kicker").textContent = parent ? "Turn " + active.turn + " · " + labels[via] : "Starting question";
+    $("parent").hidden = !parent;
+    if (parent) {
+      $("parent").replaceChildren(icon("arrow"), "Back to " + (parent === 1 ? "start" : "turn " + parent));
+      $("parent").onclick = () => visit(active, parent);
+    }
+    $("note").hidden = !note;
+    $("note-text").textContent = note;
+    $("illustration").setAttribute("href", "#art-" + (active.example || "personal"));
+    for (const button of $("choices").querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.example === active.example));
+    }
+  }
+  function renderQuestions() {
+    const {questions, source} = current();
+    const turns = active.book.turns;
+    $("lenses").replaceChildren();
+    for (const via of directions) {
+      const row = element("li");
+      const button = element("button", "lens");
+      const text = element("span");
+      const label = element("span", "lens-name", labels[via]);
+      const count = turns.filter(t => t.parent === active.turn && t.via === via).length;
+      if (count) label.append(element("small", "", count === 1 ? "1 branch" : count + " branches"));
+      const draft = element("small", "draft", "Draft");
+      draft.hidden = !active.drafts.has(draftKey(via));
+      label.append(draft);
+      const question = element("span", "question", questions[via]);
+      question.dir = "auto";
+      text.append(label, question);
+      button.append(icon(via, "symbol"), text, icon("arrow", "arrow"));
+      button.dataset.via = via;
+      button.setAttribute("aria-haspopup", "dialog");
+      button.onclick = () => edit(via);
+      row.append(button);
+      $("lenses").append(row);
+    }
+    $("source").textContent = source === "offline" ? "Questions from fixed offline prompts."
+      : "Question source · " + source;
+  }
+
+  // Group siblings under their parent, retaining the CLI's one-based turn numbers.
+  function renderTree() {
+    const turns = active.book.turns, tree = $("tree");
+    const children = turns.map(() => []);
+    turns.forEach(({parent}, i) => { if (parent) children[parent - 1].push(i + 1); });
+    $("count").textContent = turns.length + (turns.length === 1 ? " turn" : " turns");
+    $("current-turn").textContent = "Turn " + active.turn + " of " + turns.length;
+    tree.replaceChildren();
+    function draw(number, guides) {
+      const turn = turns[number - 1], depth = guides.length;
+      const row = element("li"), button = element("button", "turn-action");
+      const indent = 22;
+      row.style.paddingLeft = Math.min(depth, 3) * indent + "px";
+      // Deep paths get a parent label rather than ever-narrower columns.
+      for (let i = 0; i < Math.min(depth, 3); i++) {
+        const edge = className => {
+          const line = element("span", className);
+          line.style.left = (i + 1) * indent + "px";
+          row.append(line);
+        };
+        if (guides[i]) edge("trunk");
+        if (i === depth - 1) edge("twig");
+      }
+      const caption = element("span", "turn-text");
+      if (depth > 3) caption.append(element("span", "from", "From turn " + turn.parent));
+      caption.append(turn.parent ? labels[turn.via] : "Starting question");
+      if (turn.note) {
+        const detail = element("small", "", turn.note);
+        detail.dir = "auto";
+        caption.append(detail);
+        button.title = turn.note;
+      }
+      if (number === active.turn) button.setAttribute("aria-current", "step");
+      button.append(element("span", "turn-number", number), caption);
+      button.onclick = () => visit(active, number);
+      row.append(button);
+      tree.append(row);
+      const next = children[number - 1];
+      next.forEach((child, i) => draw(child, [...guides, i < next.length - 1]));
+    }
+    draw(1, []);
+    if (turns.length === 1) tree.append(element("li", "empty", "Your first observation will appear here."));
+    revealCurrent();
+  }
+  function revealCurrent() {
+    const tree = $("tree"), button = tree.querySelector("[aria-current]");
+    if (!tree.clientHeight || !button) return;
+    const bounds = tree.getBoundingClientRect(), target = button.getBoundingClientRect();
+    if (target.top < bounds.top || target.bottom > bounds.bottom) {
+      tree.scrollTop += target.top - bounds.top - 14;
+    }
+  }
+  function render() {
+    setTopic();
+    renderQuestions();
+    renderTree();
+    updateSafety();
+  }
+  function visit(item, turn) {
+    active = item;
+    active.turn = turn;
+    $("tree-toggle").setAttribute("aria-expanded", "false");
+    render();
+    $("title").focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+
+  // One draft per question at each turn. Escape and Close preserve what was typed.
+  function edit(via) {
+    if (via && active.book.turns.length >= maxTurns) {
+      message("This notebook has 128 turns", "Save a JSON file to keep it, then start a new question.");
+      return;
+    }
+    editing = via;
+    $("form-label").textContent = via ? "Turn " + active.turn + " · " + labels[via] : "New notebook";
+    $("form-title").textContent = via ? current().questions[via] : "What are you wondering about?";
+    $("entry-label").textContent = via ? "What did you notice?" : "Your starting question or observation";
+    $("entry").placeholder = via ? "Write a detail, an example, or an imagined result…" : "Why does…";
+    $("entry").value = via ? active.drafts.get(draftKey(via)) || "" : seedDraft;
+    $("submit").textContent = via ? "Add branch" : "Ask questions";
+    onInput();
+    $("editor").showModal();
+  }
+  function onInput() {
+    const text = $("entry").value, size = lengthOf(text);
+    if (editing) {
+      if (text) active.drafts.set(draftKey(editing), text);
+      else active.drafts.delete(draftKey(editing));
+      $("lenses").querySelector('[data-via="' + editing + '"] .draft').hidden = !text;
+    } else seedDraft = text;
+    $("length").textContent = size + " / " + maxText;
+    $("form-error").hidden = true;
+    $("entry").removeAttribute("aria-invalid");
+    $("discard").hidden = !text;
+    $("later").textContent = text ? "Keep draft" : "Cancel";
+    if (size > maxText) showError("Shorten your text by " + (size - maxText) + " characters.");
+    updateSafety();
+  }
+  function showError(text) {
+    $("entry").setAttribute("aria-invalid", "true");
+    $("form-error").textContent = text;
+    $("form-error").hidden = false;
+  }
+  $("entry").oninput = onInput;
+  $("discard").onclick = () => {
+    $("entry").value = "";
+    onInput();
+    $("editor").close();
+  };
+  $("editor").onclose = () => {
+    // A queued close event can arrive after a rapid keyboard reopen.
+    if ($("editor").open) return;
+    editing = null;
+    $("entry").value = "";
+    updateSafety();
+  };
+  $("form").onsubmit = event => {
+    event.preventDefault();
+    try {
+      const text = clean($("entry").value, editing ? "Your observation" : "Your starting question");
+      let target = active;
+      if (editing) {
+        const book = appendTurn(active.book, active.turn, editing, text);
+        active.book = book;
+        active.drafts.delete(draftKey(editing));
+      } else {
+        target = session(appendTurn({format, seed: text, turns: []}, null, null, ""));
+        notebooks.push(target);
+        seedDraft = "";
+      }
+      target.dirty = true;
+      $("editor").close();
+      visit(target, target.book.turns.length);
+    } catch (error) {
+      showError(error.message);
+      $("entry").focus();
+    }
+  };
+  for (const button of document.querySelectorAll("[data-close]")) {
+    button.onclick = () => button.closest("dialog").close();
+  }
+  $("new").onclick = () => edit(null);
+  $("tree-toggle").onclick = event => {
+    const button = event.currentTarget;
+    button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+    revealCurrent();
+  };
+  $("library").onclick = () => {
+    $("books").replaceChildren();
+    for (const item of notebooks) {
+      const button = element("button");
+      const kind = item.example ? names[item.example] : "Notebook";
+      const text = element("span", "", item.book.seed);
+      text.dir = "auto";
+      const state = (item.dirty ? " · Unsaved" : "") + (item.drafts.size ? " · Drafts" : "");
+      button.append(element("small", "", kind + " · Turn " + item.turn + state), text);
+      if (active === item) button.setAttribute("aria-current", "true");
+      button.onclick = () => {
+        $("collection").close();
+        visit(item, item.turn);
+      };
+      $("books").append(button);
+    }
+    $("collection").showModal();
+  };
+
+  // Use only a local file picker and a download. Never overwrite an open notebook.
+  $("open-json").onclick = () => $("file").click();
+  $("file").onchange = async event => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      check(file.size <= maxBytes, "Choose a notebook no larger than 2,000,000 bytes.");
+      const bytes = await file.arrayBuffer();
+      const text = new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(bytes);
+      const data = JSON.parse(text, (key, value, context) => {
+        if (key === "parent" && typeof value === "number" && context?.source) {
+          check(/^[1-9][0-9]*$/.test(context.source), "Each parent must be a positive whole number.");
+        }
+        return value;
+      });
+      const item = session(validate(data));
+      notebooks.push(item);
+      visit(item, item.book.turns.length);
+      announce("Notebook opened in this tab.");
+    } catch (error) {
+      const explanation = error instanceof SyntaxError || error instanceof TypeError
+        ? "Choose a UTF-8 JSON file saved by Keep Ask Why." : error.message;
+      message("Couldn’t open this notebook", explanation + " Your current notes are unchanged.");
+    }
+  };
+  $("download").onclick = () => {
+    try {
+      const data = JSON.stringify(validate(active.book), null, 2) + "\n";
+      const file = new Blob([data], {type: "application/json"});
+      check(file.size <= maxBytes, "This file exceeds 2,000,000 bytes.");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, "");
+      link.download = "keep-ask-why-" + stamp + ".json";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      active.dirty = false;
+      updateSafety();
+      announce(active.drafts.size ? "Downloading completed turns only. Drafts remain in this tab."
+        : "Downloading this notebook. Check your downloads before closing.");
+    } catch (error) {
+      message("Couldn’t save this notebook", error.message);
+    }
+  };
+  for (const item of notebooks) {
+    const button = element("button");
+    button.dataset.example = item.example;
+    button.append(icon("i-" + item.example), names[item.example]);
+    button.onclick = () => visit(item, 1);
+    $("choices").append(button);
+  }
+  render();
+})();
+</script>
+</body>
+</html>

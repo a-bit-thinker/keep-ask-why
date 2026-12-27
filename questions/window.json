@@ -1,0 +1,51 @@
+{
+  "format": "keep-ask-why/1",
+  "seed": "Why can the same words, 'It's cold in here', prompt one person to close a window and another simply to agree?",
+  "turns": [
+    {
+      "parent": null,
+      "via": null,
+      "note": "",
+      "source": "codex",
+      "questions": {
+        "clarify": "What would someone who “simply” agrees say or do in the next few seconds?",
+        "rival": "Could both listeners hear a request to close the window but differ over whether it’s their place to close it?",
+        "compare": "If you asked each listener privately what the speaker wanted them to do, if anything, would both mention closing the window, just one, or neither?",
+        "support": "If both heard a request, would the person who only agreed respond differently in their own home?",
+        "surprise": "If only one heard a request, would the other hear one if the speaker glanced toward the window while speaking?",
+        "unclear": "If neither heard a request, how could you tell how much the person closing the window was responding to their own discomfort and how much to the speaker’s?",
+        "open": "How do people come to understand when describing how they feel counts as asking someone for help?"
+      }
+    },
+    {
+      "parent": 1,
+      "via": "support",
+      "note": "Imagined result. Both listeners heard a request. Only the listener who owned the room acted.",
+      "source": "codex",
+      "questions": {
+        "clarify": "When you say both listeners ‘heard a request,’ who did each think was being asked to act?",
+        "rival": "Could the person who closed the window simply have been closer to the latch?",
+        "compare": "With the same speaker and the listener seated beside the window each time, would the listener close it more often at home than as a guest?",
+        "support": "If they closed it only at home, would explicit permission from the host change what they did as a guest?",
+        "surprise": "If they closed it in both homes, what would they do in each if they had to get up and cross the room?",
+        "unclear": "If they only agreed in both homes, how could you tell whether they expected someone else to act or preferred the window open?",
+        "open": "How do people work out whose responsibility it is to act when a request names neither the person nor the action?"
+      }
+    },
+    {
+      "parent": 1,
+      "via": "surprise",
+      "note": "Alternative imagined result. Only one listener interpreted the comment as a request, even when they swapped seats.",
+      "source": "codex",
+      "questions": {
+        "clarify": "Where do you picture the speaker looking just before and after that “glance” at the window?",
+        "rival": "Could the listener take the glance as a clue about why the room is cold without hearing a request to close the window?",
+        "compare": "With the words and tone held steady, how would the second listener describe what the speaker wanted with and without a glance at the window?",
+        "support": "If the glance made the words sound like a request, would the listener hear the same request from a glance alone?",
+        "surprise": "If the listener still heard only a comment, what did they notice about where the speaker looked?",
+        "unclear": "How could you tell whether the listener heard a request meant for someone else or heard no request at all?",
+        "open": "How might a history of sharing a room shape what two people hear in “It’s cold in here”?"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "format": "keep-ask-why/1",
+  "seed": "What makes a sleeping seed alive when it looks as still as a stone?",
+  "turns": [
+    {
+      "parent": null,
+      "via": null,
+      "note": "",
+      "source": "editorial example",
+      "questions": {
+        "clarify": "If we could watch a seed for one minute, one winter, or ten years, what might each view miss?",
+        "rival": "Does being alive depend on what the seed is doing now, or on what it could do when conditions change?",
+        "compare": "If two seeds look alike and only one sprouts on a damp cloth, what could we learn from a second test?",
+        "support": "If a seed sprouts after years of stillness, what did it have to keep intact through those years?",
+        "surprise": "If it does not sprout, which conditions would we change before deciding it was never alive?",
+        "unclear": "What could help us tell a living seed in the wrong conditions from a seed that has died?",
+        "open": "What matters to us about calling something alive, beyond our ability to predict what it will do?"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+*.egg-info/
+build/
+dist/
+/notebooks/
+*.json
+!/questions/window.json
+!/questions/cup.json
+!/questions/seed.json
+!/questions/drums.json
+.env
+.env.*

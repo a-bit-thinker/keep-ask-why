@@ -1,0 +1,21 @@
+{
+  "format": "keep-ask-why/1",
+  "seed": "If every broken piece of my favorite cup is replaced, when does it become another cup?",
+  "turns": [
+    {
+      "parent": null,
+      "via": null,
+      "note": "",
+      "source": "editorial example",
+      "questions": {
+        "clarify": "Which part of the cup would you reach for first to see whether it was yours?",
+        "rival": "Could its history matter more to you than the clay you can still touch?",
+        "compare": "If the old pieces were reassembled beside the repaired cup, which would you choose for breakfast?",
+        "support": "If you chose the repaired cup, would a repair you never saw change your answer?",
+        "surprise": "If you chose the original clay, how many pieces could be missing before you chose differently?",
+        "unclear": "Would the person who made the cup and the person who grew up with it draw the same line?",
+        "open": "What would you hope a friend would remember about you if every photograph disappeared?"
+      }
+    }
+  ]
+}

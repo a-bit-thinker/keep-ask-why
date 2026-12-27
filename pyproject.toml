@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keep-ask-why"
+version = "1.0.0"
+description = "A branching notebook that asks questions instead of answering them"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+keep-ask-why = "why:main"
+
+[tool.setuptools]
+py-modules = ["why"]

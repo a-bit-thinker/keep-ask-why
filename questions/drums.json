@@ -1,0 +1,21 @@
+{
+  "format": "keep-ask-why/1",
+  "seed": "Why does a crowd of uneven drummers sometimes sound like a single steady beat?",
+  "turns": [
+    {
+      "parent": null,
+      "via": null,
+      "note": "",
+      "source": "editorial example",
+      "questions": {
+        "clarify": "What would you count to decide whether the beat is steady?",
+        "rival": "Could the average stay steady even if the drummers cannot hear each other?",
+        "compare": "What changes if we shuffle the starting times of individual recordings but leave every player’s rhythm intact?",
+        "support": "If the beat survives shuffling, how few drummers would be enough for us to hear it?",
+        "surprise": "If it vanishes, how could we separate following a conductor from listening to one another?",
+        "unclear": "Do two rhythms with the same average spacing also have the same pattern of pauses?",
+        "open": "When we hear a group as one, what happens to the individuality of each player?"
+      }
+    }
+  ]
+}
